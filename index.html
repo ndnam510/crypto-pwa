@@ -5,99 +5,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crypto Price Checker</title>
   <link rel="manifest" href="manifest.webmanifest">
+
   <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/service-worker.js');
   }
   </script>
+
   <style>
+    /* ===== Global Reset ===== */
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      width: 300px;
-      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      margin: 0;
-      background: 
-        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.4) 0%, transparent 60%),
-        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.4) 0%, transparent 60%),
-        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.4) 0%, transparent 60%),
-        radial-gradient(circle at 60% 60%, rgba(255, 215, 0, 0.3) 0%, transparent 60%),
-        linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 70%, #ffd700 100%);
-      color: white;
+      color: rgba(255, 255, 255, 0.95);
+      overflow-x: hidden;
+      overflow-y: auto;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.25) 0%, transparent 60%),
+                  radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.25) 0%, transparent 60%),
+                  radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.25) 0%, transparent 60%),
+                  radial-gradient(circle at 60% 60%, rgba(255, 215, 0, 0.2) 0%, transparent 60%),
+                  linear-gradient(135deg, #31302e 0%, #282623 30%, #292726 70%, #23221e 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 25s ease-in-out infinite;
       position: relative;
-      overflow: hidden;
-      animation: gradientShift 20s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
 
     @keyframes gradientShift {
       0% {
-        background: 
-          radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 60% 60%, rgba(255, 215, 0, 0.4) 0%, transparent 60%),
-          linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 70%, #ffd700 100%);
+        background-position: 0% 50%;
       }
       50% {
-        background: 
-          radial-gradient(circle at 70% 50%, rgba(120, 119, 198, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 30% 10%, rgba(255, 215, 0, 0.4) 0%, transparent 60%),
-          radial-gradient(circle at 90% 80%, rgba(255, 119, 198, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 10% 40%, rgba(120, 219, 255, 0.5) 0%, transparent 60%),
-          linear-gradient(135deg, #764ba2 0%, #ffd700 30%, #f093fb 70%, #667eea 100%);
+        background-position: 100% 50%;
       }
       100% {
-        background: 
-          radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.5) 0%, transparent 60%),
-          radial-gradient(circle at 60% 60%, rgba(255, 215, 0, 0.4) 0%, transparent 60%),
-          linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 70%, #ffd700 100%);
+        background-position: 0% 50%;
       }
     }
 
-    .header {
-      text-align: center;
-      margin-bottom: 20px;
+    /* ===== Frosted Glass Effect ===== */
+    .glass {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+      transition: all 0.3s ease;
       position: relative;
       z-index: 1;
     }
 
+    .glass:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 36px rgba(31, 38, 135, 0.25);
+    }
+
+    /* ===== Header ===== */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 2;
+    }
+
     .logo {
-      font-size: 24px;
-      font-weight: bold;
-      margin-bottom: 8px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 8px rgba(255, 255, 255, 0.3);
     }
 
     .subtitle {
       font-size: 14px;
-      opacity: 0.8;
+      opacity: 0.85;
+      margin-top: 4px;
     }
 
-    /* ===== Shared hover effect for all content blocks ===== */
+    /* ===== Instructions / Cards ===== */
     .instructions,
     #manual-check,
     #watchlist {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 16px;
+      padding: 18px;
       margin-bottom: 20px;
-      backdrop-filter: blur(10px);
-      position: relative;
-      z-index: 1;
-      transition: all 0.3s ease;
-      box-shadow: 0 0 0 rgba(255,255,255,0);
-    }
-
-    .instructions:hover,
-    #manual-check:hover,
-    #watchlist:hover {
-      background: rgba(255, 255, 255, 0.15);
-      transform: translateY(-3px);
-      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
     }
 
     .step {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 14px;
       line-height: 1.4;
     }
@@ -107,7 +109,7 @@
     }
 
     .step-number {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.25);
       border-radius: 50%;
       width: 20px;
       height: 20px;
@@ -117,33 +119,106 @@
       font-size: 12px;
       font-weight: bold;
       margin-right: 8px;
-    }
-
-    .supported-title {
-      font-weight: 600;
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-
-    .coin-list {
-      font-size: 13px;
-      line-height: 1.4;
-      opacity: 0.9;
-    }
-
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      opacity: 0.7;
+      color: #fff;
     }
 
     .highlight {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.25);
       padding: 2px 6px;
       border-radius: 4px;
       font-weight: 500;
     }
 
+    /* ===== Input Section ===== */
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      outline: none;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    input:focus {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    button {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #check-btn {
+      background: rgba(255, 255, 255, 0.85);
+      color: #4a3db8;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    #check-btn:hover {
+      background: #fff;
+      transform: scale(1.03);
+    }
+
+    #add-watch-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .ticker-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.08);
+    }
+
+    .ticker-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      opacity: 0.75;
+      margin-top: 12px;
+    }
+
+    .footer a {
+      color: rgba(255, 255, 255, 0.65);
+      text-decoration: none;
+      font-size: 11px;
+    }
+
+    .footer a:hover {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* ===== Small Animations ===== */
     .refresh-rotating {
       animation: rotate 1s linear infinite;
     }
@@ -151,14 +226,6 @@
     @keyframes rotate {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
-    }
-
-    .ticker-btn:hover {
-      background: rgba(255,255,255,0.25) !important;
-    }
-
-    .ticker-btn:active {
-      background: rgba(255,255,255,0.35) !important;
     }
   </style>
 </head>
@@ -168,50 +235,41 @@
     <div class="subtitle">Check price of crypto ticker you see on your screen</div>
   </div>
 
-  <div class="instructions">
-    <div class="step">
-      <span class="step-number">1</span>
-      Highlight the crypto ticker you see on your screen (Ex: BTC, ETH...)
-    </div>
-    <div class="step">
-      <span class="step-number">2</span>
-      Right-click
-    </div>
-    <div class="step">
-      <span class="step-number">3</span>
-      <span class="highlight">"Check price"</span>
-    </div>
+  <div class="instructions glass">
+    <div class="step"><span class="step-number">1</span>Highlight the crypto ticker you see on your screen (Ex: BTC, ETH...)</div>
+    <div class="step"><span class="step-number">2</span>Right-click</div>
+    <div class="step"><span class="step-number">3</span><span class="highlight">"Check price"</span></div>
   </div>
 
-  <div id="manual-check">
+  <div id="manual-check" class="glass">
     <div style="font-weight:600; font-size:14px; margin-bottom:8px;">Input ticker</div>
     <div style="display:flex; gap:8px;">
-      <input id="ticker-input" type="text" placeholder="VD: BTC, ETH" style="flex:1; padding:8px 10px; border-radius:6px; border:none; outline:none; font-size:14px;">
-      <button id="check-btn" style="background:#ffffff; color:#4a3db8; border:none; border-radius:6px; padding:8px 12px; font-weight:600; cursor:pointer;">Check</button>
+      <input id="ticker-input" type="text" placeholder="e.g. BTC, ETH">
+      <button id="check-btn">Check</button>
     </div>
     <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-      <div id="result" style="font-size:14px; min-height:18px; opacity:0.95; flex:1;"></div>
-      <button id="add-watch-btn" title="Add to watchlist" style="display:none; background: rgba(255,255,255,0.2); border:none; color:#fff; border-radius:6px; padding:6px 8px; cursor:pointer;">👁️</button>
+      <div id="result" style="font-size:14px; min-height:18px; flex:1;"></div>
+      <button id="add-watch-btn" title="Add to watchlist">👁️</button>
     </div>
     <div style="margin-top:12px;">
-      <div style="font-size:13px; opacity:0.8; margin-bottom:8px;">Popular tickers:</div>
+      <div style="font-size:13px; opacity:0.85; margin-bottom:8px;">Popular tickers:</div>
       <div id="popular-tickers" style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="ticker-btn" data-symbol="BTC" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; transition:background 0.2s;">BTC</button>
-        <button class="ticker-btn" data-symbol="ETH" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; transition:background 0.2s;">ETH</button>
-        <button class="ticker-btn" data-symbol="SOL" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; transition:background 0.2s;">SOL</button>
-        <button class="ticker-btn" data-symbol="DOGE" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; transition:background 0.2s;">DOGE</button>
-        <button class="ticker-btn" data-symbol="ADA" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; transition:background 0.2s;">ADA</button>
-        <button class="ticker-btn" data-symbol="MATIC" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; transition:background 0.2s;">MATIC</button>
+        <button class="ticker-btn" data-symbol="BTC">BTC</button>
+        <button class="ticker-btn" data-symbol="ETH">ETH</button>
+        <button class="ticker-btn" data-symbol="SOL">SOL</button>
+        <button class="ticker-btn" data-symbol="DOGE">DOGE</button>
+        <button class="ticker-btn" data-symbol="ADA">ADA</button>
+        <button class="ticker-btn" data-symbol="MATIC">MATIC</button>
       </div>
     </div>
   </div>
 
-  <div id="watchlist">
+  <div id="watchlist" class="glass">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
       <div style="font-weight:600; font-size:14px;">Watchlist</div>
-      <button id="reload-watchlist" title="Reload" style="background:transparent; color:#ffffff; border:none; border-radius:6px; padding:4px; font-weight:600; cursor:pointer; line-height:1; display:inline-flex; align-items:center; justify-content:center;">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="24" height="24" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d="M552 256L408 256C398.3 256 389.5 250.2 385.8 241.2C382.1 232.2 384.1 221.9 391 215L437.7 168.3C362.4 109.7 253.4 115 184.2 184.2C109.2 259.2 109.2 380.7 184.2 455.7C259.2 530.7 380.7 530.7 455.7 455.7C463.9 447.5 471.2 438.8 477.6 429.6C487.7 415.1 507.7 411.6 522.2 421.7C536.7 431.8 540.2 451.8 530.1 466.3C521.6 478.5 511.9 490.1 501 501C401 601 238.9 601 139 501C39.1 401 39 239 139 139C233.3 44.7 382.7 39.4 483.3 122.8L535 71C541.9 64.1 552.2 62.1 561.2 65.8C570.2 69.5 576 78.3 576 88L576 232C576 245.3 565.3 256 552 256z"/>
+      <button id="reload-watchlist" title="Reload" style="background:transparent; color:#ffffff; border:none; border-radius:6px; padding:4px; cursor:pointer;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="22" height="22" fill="currentColor">
+          <path d="M552 256H408c-9.7 0-18.5-5.8-22.2-14.8s-2.8-19.3 4.1-26.2l46.7-46.7C362.4 109.7 253.4 115 184.2 184.2 109.2 259.2 109.2 380.7 184.2 455.7c75 75 196.5 75 271.5 0 8.2-8.2 15.5-16.9 21.9-26.1 10.1-14.5 30.1-18 44.6-7.9s18 30.1 7.9 44.6c-9.5 13.4-20.4 26-32.3 37.9-100 100-262.1 100-362 0s-100-262.1 0-362C233.3 44.7 382.7 39.4 483.3 122.8l51.7-51.8c6.9-6.9 17.2-8.9 26.2-5.2 9 3.7 14.8 12.5 14.8 22.2v144c0 13.3-10.7 24-24 24z"/>
         </svg>
       </button>
     </div>
@@ -219,11 +277,17 @@
   </div>
 
   <div class="footer">
+    <div style="margin-bottom: 10px; line-height: 1.4;">
+      To install app, open in Safari, click on the Share icon<br>
+      Choose “Add to Home Screen”
+    </div>
+  
     Data from CoinGecko API
+    <div style="margin-top:6px;">
+      <a href="privacy.html" target="_blank">Privacy policy</a>
+    </div>
   </div>
-  <div style="text-align: center; margin-top: 8px; position: relative; z-index: 1;">
-    <a href="privacy.html" target="_blank" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 11px;">Privacy policy</a>
-  </div>
+  
 
   <script src="popup.js"></script>
 </body>
