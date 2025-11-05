@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const addWatchBtn = document.getElementById('add-watch-btn');
   const watchlistContainer = document.getElementById('watchlist-list');
   const reloadWatchlistBtn = document.getElementById('reload-watchlist');
+  const popularTopContainer = document.getElementById('popular-top');
 
   function setResult(text) {
     if (resultEl) resultEl.textContent = text;
@@ -361,4 +362,100 @@ async function fetchPriceFromCoingecko(symbolInput) {
 
   // initial render
   renderWatchlist(getStoredWatchlist());
+  
+  // auto refresh watchlist prices on app open and when returning to app
+  try {
+    refreshWatchlistPrices();
+  } catch (e) {}
+  
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      try { refreshWatchlistPrices(); } catch (e) {}
+      try { renderPopularSections(); } catch (e) {}
+    }
+  });
+
+  // ----- Popular sections with prices -----
+  const POPULAR = ['BTC', 'ETH', 'SOL'];
+
+  function createPopularRow(symbol, priceText) {
+    const row = document.createElement('button');
+    row.className = 'ticker-btn';
+    row.dataset.symbol = symbol;
+    row.style.display = 'flex';
+    row.style.justifyContent = 'space-between';
+    row.style.alignItems = 'center';
+    row.style.width = '100%';
+    row.style.padding = '10px 12px';
+    row.style.fontSize = '18px';
+    row.style.borderRadius = '10px';
+    row.style.background = 'rgba(255,255,255,0.14)';
+    row.style.boxShadow = '0 0 8px rgba(255,255,255,0.08)';
+
+    const left = document.createElement('span');
+    left.textContent = symbol;
+    left.style.fontWeight = '700';
+
+    const right = document.createElement('span');
+    right.textContent = priceText || '—';
+    right.style.opacity = '0.95';
+
+    row.appendChild(left);
+    row.appendChild(right);
+
+    // click triggers price check like quick buttons
+    row.addEventListener('click', async () => {
+      if (input) input.value = symbol;
+      setResult('Loading...');
+      try {
+        const { priceUSD, coinName, coinId } = await fetchPriceFromCoingecko(symbol);
+        if (priceUSD == null) {
+          setResult(`No price found for "${symbol}"`);
+          if (addWatchBtn) addWatchBtn.style.display = 'none';
+          return;
+        }
+        const text = `${coinName || coinId} (${symbol}): $${Number(priceUSD).toLocaleString(undefined, { maximumFractionDigits: 8 })}`;
+        setResult(text);
+        if (addWatchBtn) {
+          addWatchBtn.style.display = 'inline-block';
+          addWatchBtn.dataset.symbol = symbol;
+          addWatchBtn.dataset.coinId = coinId || '';
+          addWatchBtn.dataset.coinName = coinName || '';
+          addWatchBtn.dataset.price = String(priceUSD);
+        }
+      } catch (e) {
+        setResult(`Error: ${e.message || e}`);
+        if (addWatchBtn) addWatchBtn.style.display = 'none';
+      }
+    });
+    return row;
+  }
+
+  async function renderPopular(container) {
+    if (!container) return;
+    container.innerHTML = '';
+    const results = await Promise.all(
+      POPULAR.map(async (sym) => {
+        try {
+          const { priceUSD } = await fetchPriceFromCoingecko(sym);
+          return { sym, priceUSD };
+        } catch (_) {
+          return { sym, priceUSD: null };
+        }
+      })
+    );
+    results.forEach(({ sym, priceUSD }) => {
+      const priceText = priceUSD != null ? `$${Number(priceUSD).toLocaleString(undefined, { maximumFractionDigits: 8 })}` : '—';
+      container.appendChild(createPopularRow(sym, priceText));
+    });
+  }
+
+  async function renderPopularSections() {
+    await Promise.all([
+      renderPopular(popularTopContainer),
+    ]);
+  }
+
+  // initial popular render
+  renderPopularSections();
 }); 

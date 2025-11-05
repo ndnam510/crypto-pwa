@@ -13,6 +13,25 @@
   </script>
 
   <style>
+
+#quotes-slider {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+}
+
+#quotes-wrapper {
+  display: flex;
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+
+.quote-slide {
+  min-width: 100%;
+  flex-shrink: 0;
+  opacity: 1;
+}
+
     /* ===== Global Reset ===== */
     * {
       box-sizing: border-box;
@@ -85,7 +104,7 @@
     }
 
     .subtitle {
-      font-size: 14px;
+      font-size: 18px;
       opacity: 0.85;
       margin-top: 4px;
     }
@@ -138,7 +157,7 @@
       background: rgba(255, 255, 255, 0.15);
       color: #fff;
       outline: none;
-      font-size: 14px;
+      font-size: 18px;
       transition: all 0.2s ease;
     }
 
@@ -163,7 +182,7 @@
       border-radius: 8px;
       padding: 10px 14px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 18px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
@@ -188,7 +207,7 @@
       color: #fff;
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 12px;
+      font-size: 18px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.2s, transform 0.2s;
@@ -236,44 +255,35 @@
   </div>
 
   <div class="instructions glass">
-    <div class="step"><span class="step-number">1</span>Highlight the crypto ticker you see on your screen (Ex: BTC, ETH...)</div>
-    <div class="step"><span class="step-number">2</span>Right-click</div>
-    <div class="step"><span class="step-number">3</span><span class="highlight">"Check price"</span></div>
+    <div style="font-weight:600; font-size:18px; margin-bottom:8px;">Popular tickers</div>
+    <div id="popular-top" style="display:flex; gap:6px; flex-direction:column;">
+      <!-- populated by JS -->
+    </div>
   </div>
 
   <div id="manual-check" class="glass">
-    <div style="font-weight:600; font-size:14px; margin-bottom:8px;">Input ticker</div>
+    <div style="font-weight:600; font-size:18px; margin-bottom:8px;">Input ticker</div>
     <div style="display:flex; gap:8px;">
       <input id="ticker-input" type="text" placeholder="e.g. BTC, ETH">
       <button id="check-btn">Check</button>
     </div>
     <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-      <div id="result" style="font-size:14px; min-height:18px; flex:1;"></div>
+      <div id="result" style="font-size:18px; min-height:18px; flex:1;"></div>
       <button id="add-watch-btn" title="Add to watchlist">👁️</button>
     </div>
-    <div style="margin-top:12px;">
-      <div style="font-size:13px; opacity:0.85; margin-bottom:8px;">Popular tickers:</div>
-      <div id="popular-tickers" style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="ticker-btn" data-symbol="BTC">BTC</button>
-        <button class="ticker-btn" data-symbol="ETH">ETH</button>
-        <button class="ticker-btn" data-symbol="SOL">SOL</button>
-        <button class="ticker-btn" data-symbol="DOGE">DOGE</button>
-        <button class="ticker-btn" data-symbol="ADA">ADA</button>
-        <button class="ticker-btn" data-symbol="MATIC">MATIC</button>
-      </div>
-    </div>
+    
   </div>
 
   <div id="watchlist" class="glass">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-      <div style="font-weight:600; font-size:14px;">Watchlist</div>
+      <div style="font-weight:600; font-size:18px;">Watchlist</div>
       <button id="reload-watchlist" title="Reload" style="background:transparent; color:#ffffff; border:none; border-radius:6px; padding:4px; cursor:pointer;">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="22" height="22" fill="currentColor">
           <path d="M552 256H408c-9.7 0-18.5-5.8-22.2-14.8s-2.8-19.3 4.1-26.2l46.7-46.7C362.4 109.7 253.4 115 184.2 184.2 109.2 259.2 109.2 380.7 184.2 455.7c75 75 196.5 75 271.5 0 8.2-8.2 15.5-16.9 21.9-26.1 10.1-14.5 30.1-18 44.6-7.9s18 30.1 7.9 44.6c-9.5 13.4-20.4 26-32.3 37.9-100 100-262.1 100-362 0s-100-262.1 0-362C233.3 44.7 382.7 39.4 483.3 122.8l51.7-51.8c6.9-6.9 17.2-8.9 26.2-5.2 9 3.7 14.8 12.5 14.8 22.2v144c0 13.3-10.7 24-24 24z"/>
         </svg>
       </button>
     </div>
-    <div id="watchlist-list" style="font-size:14px; opacity:0.95; min-height:18px;"></div>
+    <div id="watchlist-list" style="font-size:18px; opacity:0.95; min-height:18px;"></div>
   </div>
 
   <div class="footer">
@@ -287,6 +297,68 @@
       <a href="privacy.html" target="_blank">Privacy policy</a>
     </div>
   </div>
+    <!-- ===== Trading Quotes Slider ===== -->
+    <div id="quotes-slider" class="glass" style="margin-top:20px; overflow:hidden; position:relative; text-align:center; padding:10px; min-height:110px;">
+      <div id="quotes-wrapper" style="display:flex; transition:transform 0.8s ease; width:100%;">
+        <!-- Slides will be inserted dynamically -->
+      </div>
+    </div>
+  
+    <script>
+      const quotes = [
+        {
+          author: "Warren Buffett",
+          en: "Be fearful when others are greedy and greedy when others are fearful.",
+          vi: "Hãy sợ hãi khi người khác tham lam và tham lam khi người khác sợ hãi.",
+          zh: "当别人贪婪时要恐惧，当别人恐惧时要贪婪。"
+        },
+        {
+          author: "Jesse Livermore",
+          en: "The game of speculation is the most uniformly fascinating game in the world.",
+          vi: "Trò chơi đầu cơ là trò chơi hấp dẫn nhất trên thế giới.",
+          zh: "投机游戏是世界上最引人入胜的游戏。"
+        },
+        {
+          author: "George Soros",
+          en: "It's not whether you're right or wrong that's important, but how much money you make when you're right and how much you lose when you're wrong.",
+          vi: "Điều quan trọng không phải bạn đúng hay sai, mà là bạn kiếm được bao nhiêu khi đúng và mất bao nhiêu khi sai.",
+          zh: "重要的不是你对还是错，而是当你对时赚多少，当你错时亏多少。"
+        },
+        {
+          author: "Paul Tudor Jones",
+          en: "Don't focus on making money; focus on protecting what you have.",
+          vi: "Đừng tập trung vào việc kiếm tiền, hãy tập trung vào việc bảo vệ những gì bạn có.",
+          zh: "不要只专注于赚钱，要专注于保护你所拥有的。"
+        }
+      ];
+  
+      const wrapper = document.getElementById("quotes-wrapper");
+  
+      // Create slides
+      quotes.forEach((q) => {
+        const slide = document.createElement("div");
+        slide.className = "quote-slide";
+        slide.style.flex = "0 0 100%";
+        slide.style.padding = "0 10px";
+        slide.innerHTML = `
+          <div style="font-size:14px; line-height:1.6; opacity:0.9;">
+            <div>${q.en}</div>
+            <div style="margin-top:6px;">🇻🇳 ${q.vi}</div>
+            <div style="margin-top:6px;">🇨🇳 ${q.zh}</div>
+          </div>
+          <div style="margin-top:8px; font-weight:600; opacity:0.85;">— ${q.author}</div>
+        `;
+        wrapper.appendChild(slide);
+      });
+  
+      let currentIndex = 0;
+      function slideQuotes() {
+        currentIndex = (currentIndex + 1) % quotes.length;
+        wrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+      }
+  
+      setInterval(slideQuotes, 5000);
+    </script>
   
 
   <script src="popup.js"></script>
